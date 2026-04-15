@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Query Matching</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 450px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .search-wrapper {
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 30px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .search-box:focus {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        ul {
+            list-style: none;
+            margin-top: 15px;
+            text-align: left;
+            border-radius: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(8px);
+        }
+
+        li {
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            border-bottom: 1px solid #eee;
+        }
+
+        li:hover {
+            background: #667eea;
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .footer {
+            margin-top: 20px;
+            color: #ddd;
+            font-size: 13px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scrollbar */
+        ul::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ul::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+    </style>
+
+    <script>
+        async function fetchSuggestions() {
+            let query = document.getElementById("search").value;
+
+            if (query.length === 0) {
+                document.getElementById("suggestions").innerHTML = "";
+                return;
+            }
+
+            let response = await fetch(`/search?q=${query}`);
+            let data = await response.json();
+
+            let list = document.getElementById("suggestions");
+            list.innerHTML = "";
+
+            data.forEach(item => {
+                let li = document.createElement("li");
+                li.innerText = "🔎 " + item;
+
+                li.onclick = () => {
+                    document.getElementById("search").value = item;
+                    list.innerHTML = "";
+                };
+
+                list.appendChild(li);
+            });
+        }
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🔍 Smart Search</h1>
+
+        <div class="search-wrapper">
+            <input 
+                type="text" 
+                id="search" 
+                class="search-box"
+                onkeyup="fetchSuggestions()" 
+                placeholder="Search anything..."
+            >
+        </div>
+
+        <ul id="suggestions"></ul>
+
+        <div class="footer">
+            ⚡ Smart Query Matching using Prefix Matching
+        </div>
+    </div>
+</body>
+</html>
